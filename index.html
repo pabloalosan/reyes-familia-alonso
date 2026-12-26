@@ -34,7 +34,7 @@ button{cursor:pointer}
 h1{font-size:clamp(2.2rem,10vw,3.4rem)}
 .datos{margin:.6rem auto 0;color:#d5dffb;max-width:32rem}
 
-.escena{position:relative;height:clamp(300px,84vw,380px);max-width:30rem;margin:1.25rem auto 0}
+.escena{position:relative;height:clamp(350px,96vw,430px);max-width:30rem;margin:1.25rem auto 0}
 .roscon{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;padding:0;color:#fff;border-radius:50%}
 .roscon svg{width:100%;height:100%;display:block;overflow:visible}
 .mitad{transition:transform .9s cubic-bezier(.3,.9,.3,1)}
@@ -44,9 +44,14 @@ h1{font-size:clamp(2.2rem,10vw,3.4rem)}
 .abierto .pista{opacity:0}
 .papel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.4rem;opacity:0;transform:scale(.6);transition:opacity .35s .25s,transform .6s .25s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
 .abierto .papel{opacity:1;transform:none}
-.nombre{font-size:clamp(2.8rem,14vw,4.2rem);max-width:9ch;overflow-wrap:anywhere}
+.nombre{font-size:clamp(2.3rem,11.5vw,3.5rem);max-width:11ch;overflow-wrap:anywhere}
+.retrato{position:relative;width:clamp(160px,46vw,200px);margin:1.9rem 0 .3rem}
+.retrato img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:6px solid #f3c44f;background:#33479a}
+.retrato svg{position:absolute;left:50%;top:-2.55rem;width:50%;margin-left:-25%;transform-origin:50% 100%}
+.abierto .retrato svg{animation:corona .9s .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes corona{from{transform:translateY(-120px) rotate(-25deg);opacity:0}60%{opacity:1}to{transform:none}}
 .tapar{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:.2em;min-height:44px;padding:.5rem 1rem}
-@media (prefers-reduced-motion:reduce){.mitad,.papel,.pista{transition:none}}
+@media (prefers-reduced-motion:reduce){.mitad,.papel,.pista{transition:none}.abierto .retrato svg{animation:none}}
 
 main{max-width:40rem;margin:0 auto;padding:2rem 1.25rem calc(4rem + env(safe-area-inset-bottom))}
 section:not([hidden])+section{margin-top:3rem}
@@ -116,7 +121,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 const $ = id => document.getElementById(id);
 const enc = new TextEncoder(), dec = new TextDecoder();
 const FECHA = '6 de enero', PRESUPUESTO = '120 €', MAX_FOTOS = 8;
-let yo = null, llaves = null, foto = '', ocupado = false;
+let yo = null, llaves = null, retrato = '', foto = '', ocupado = false;
 
 /* ---------- claves y almacén ---------- */
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -142,6 +147,13 @@ async function preparar(o) {
   const mias = await llavesLectura(hex(await sha('leer:' + o.s)).slice(0, 32));
   mias.escribir = hex(await sha('escribir:' + o.s));
   return { mias, suyas: await llavesLectura(o.r) };
+}
+// Las fotos del repositorio van cifradas: solo las abre el enlace de quien regala
+async function traerRetrato(r) {
+  const f = await fetch('fotos/' + hex(await sha('foto:' + r)).slice(0, 32) + '.bin');
+  if (!f.ok) throw new Error('foto');
+  const u = new Uint8Array(await f.arrayBuffer());
+  return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, llaves.suyas.clave, u.subarray(12))], { type: 'image/jpeg' }));
 }
 async function traer(k) {
   const r = await fetch(window.ALMACEN + '?id=' + k.id, { cache: 'no-store' });
@@ -256,7 +268,10 @@ function dibujarRoscon() {
 }
 function abrir() {
   if (!yo || yo.roto || $('escena').classList.contains('abierto')) return;
-  $('papel').replaceChildren(nodo('p', { textContent: 'Le regalas a' }), nodo('p', { className: 'nombre', textContent: yo.t }));
+  const marco = nodo('div', { className: 'retrato', hidden: !retrato });
+  marco.innerHTML = '<svg viewBox="0 0 100 62" aria-hidden="true"><path d="M8 56 2 14l25 20L50 4l23 30 25-20-6 42z" fill="#f3c44f"/><path d="M8 56h84v6H8z" fill="#d99a2b"/><circle cx="50" cy="44" r="6" fill="#c4163a"/><circle cx="27" cy="46" r="4.5" fill="#2e8b57"/><circle cx="73" cy="46" r="4.5" fill="#2e8b57"/></svg>';
+  if (retrato) marco.append(nodo('img', { src: retrato, alt: 'Foto de ' + yo.t }));
+  $('papel').replaceChildren(nodo('p', { textContent: 'Le regalas a' }), marco, nodo('p', { className: 'nombre', textContent: yo.t }));
   $('escena').classList.add('abierto'); $('roscon').disabled = true; $('tapar').hidden = false; $('suyas').hidden = false;
   nevarAzucar(); cargarSuyas();
 }
@@ -300,7 +315,11 @@ async function iniciar() {
   if (yo.roto) { $('saludo').textContent = 'Este enlace está incompleto'; $('datos').textContent = 'Ábrelo otra vez desde el correo o cópialo entero. Si sigue fallando, pídele a Pablo que te lo reenvíe.'; return; }
   $('saludo').textContent = 'Hola, ' + yo.g;
   $('datos').textContent = 'Los regalos se dan el ' + FECHA + '. El presupuesto es de ' + PRESUPUESTO + '.';
+  $('roscon').disabled = true; retrato = '';
   llaves = await preparar(yo); cargarMias();
+  // El roscón se activa con la foto ya lista, o sin ella si tarda más de 4 segundos
+  await Promise.race([traerRetrato(yo.r).then(u => { retrato = u; }).catch(() => {}), new Promise(ok => setTimeout(ok, 4000))]);
+  $('roscon').disabled = false;
 }
 dibujarRoscon(); addEventListener('hashchange', iniciar); iniciar();
 </script>
