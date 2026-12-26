@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reyes Familia Alonso</title>
+<meta name="description" content="Abre tu enlace y descubre a quién le regalas este año.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b2a6b">
+<meta property="og:title" content="Reyes Familia Alonso">
+<meta property="og:description" content="Abre tu enlace y descubre a quién le regalas este año.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<style>
+@font-face{font-family:Bagel;src:url(fuentes/bagel-fat-one-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Atkinson;font-weight:400;src:url(fuentes/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Atkinson;font-weight:700;src:url(fuentes/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2');font-display:swap}
+:root{--noche:#1b2a6b;--tinta:#16204d;--cielo:#e6edfb;--linea:#b9c7ea;--guinda:#c4163a;--angelica:#247a4a;--naranja:#f28c28;--masa:#e0a04a;--azucar:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--cielo);color:var(--tinta);font:400 1.125rem/1.5 Atkinson,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,.nombre{font-family:Bagel,system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:3px}
+
+.noche{background:var(--noche);color:#fff;text-align:center;overflow:hidden;position:relative;padding:calc(env(safe-area-inset-top) + 1rem) 1.25rem 3.5rem}
+/* borde de blonda, como el papel del roscón */
+.noche::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:18px;background:radial-gradient(circle at 18px 18px,var(--cielo) 17px,transparent 17.6px) 0 0/36px 18px repeat-x}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:1rem;max-width:40rem;margin:0 auto 1.75rem;text-align:left}
+.barra strong{font-size:1.0625rem}
+.musica{background:none;border:2px solid #8fa3e0;border-radius:99px;color:#fff;padding:.45rem .95rem;min-height:44px;white-space:nowrap;font-size:1rem}
+h1{font-size:clamp(2.2rem,10vw,3.4rem)}
+.datos{margin:.6rem auto 0;color:#d5dffb;max-width:32rem}
+
+.escena{position:relative;height:clamp(300px,84vw,380px);max-width:30rem;margin:1.25rem auto 0}
+.roscon{position:absolute;inset:0;width:100%;height:100%;background:none;border:0;padding:0;color:#fff;border-radius:50%}
+.roscon svg{width:100%;height:100%;display:block;overflow:visible}
+.mitad{transition:transform .9s cubic-bezier(.3,.9,.3,1)}
+.pista{position:absolute;inset:0;display:grid;place-content:center;font-weight:700;font-size:1.1875rem;line-height:1.25;pointer-events:none;transition:opacity .2s}
+.abierto .m1{transform:translateX(-172px) rotate(-14deg)}
+.abierto .m2{transform:translateX(172px) rotate(14deg)}
+.abierto .pista{opacity:0}
+.papel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.4rem;opacity:0;transform:scale(.6);transition:opacity .35s .25s,transform .6s .25s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.abierto .papel{opacity:1;transform:none}
+.nombre{font-size:clamp(2.8rem,14vw,4.2rem);max-width:9ch;overflow-wrap:anywhere}
+.tapar{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:.2em;min-height:44px;padding:.5rem 1rem}
+@media (prefers-reduced-motion:reduce){.mitad,.papel,.pista{transition:none}}
+
+main{max-width:40rem;margin:0 auto;padding:2rem 1.25rem calc(4rem + env(safe-area-inset-bottom))}
+section:not([hidden])+section{margin-top:3rem}
+h2{font-size:1.75rem}
+.nota{margin-top:.4rem;max-width:34rem}
+.lista{list-style:none;margin:1.1rem 0 0;padding:0}
+.lista li{padding:1rem 0;border-top:2px solid var(--linea)}
+.lista p{white-space:pre-wrap;overflow-wrap:anywhere}
+.lista a{color:var(--guinda);font-weight:700;overflow-wrap:anywhere;display:inline-block;padding:.35rem 0}
+.lista img{display:block;max-width:100%;max-height:26rem;border-radius:6px;margin-top:.6rem}
+.vacio{margin-top:1.1rem;padding-top:1rem;border-top:2px solid var(--linea)}
+.quitar{background:none;border:0;padding:.5rem 0;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
+form{margin-top:1.25rem;background:var(--azucar);border-radius:18px;padding:1.25rem}
+label{display:block;font-weight:700;margin-bottom:.35rem}
+.campo{margin-bottom:1.1rem}
+textarea,input[type=text]{width:100%;border:2px solid var(--linea);border-radius:8px;padding:.7rem .8rem;background:#fff}
+textarea{min-height:5.5rem;resize:vertical;display:block}
+.foto{display:inline-flex;align-items:center;min-height:48px;border:2px solid var(--tinta);border-radius:8px;padding:.4rem 1rem;cursor:pointer;margin:0}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+input[type=file]:focus-visible+.foto{outline:3px solid var(--naranja);outline-offset:3px}
+.previa{margin-top:.8rem}
+.previa img{max-width:9rem;max-height:9rem;border-radius:6px;display:block}
+.guardar{width:100%;min-height:54px;border:0;border-radius:8px;background:var(--guinda);color:#fff;font-weight:700;font-size:1.1875rem}
+.guardar:disabled{opacity:.6;cursor:default}
+.aviso{margin-top:.8rem;font-weight:700}
+.aviso.ok{color:var(--angelica)}.aviso.mal{color:var(--guinda)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+</style>
+</head>
+<body>
+<canvas id="azucar" aria-hidden="true"></canvas>
+<header class="noche">
+  <div class="barra"><strong>Reyes Familia Alonso</strong><button class="musica" id="musica" type="button">Poner música</button></div>
+  <h1 id="saludo">Abre tu enlace</h1>
+  <p class="datos" id="datos">Entra desde el enlace que te ha llegado por correo. Es personal: ahí verás a quién le regalas.</p>
+  <div class="escena" id="escena">
+    <button class="roscon" id="roscon" type="button" aria-label="Abrir el roscón y ver a quién regalas"></button>
+    <div class="pista" id="pista">Toca<br>el roscón</div>
+    <div class="papel" id="papel" aria-live="polite"></div>
+  </div>
+  <button class="tapar" id="tapar" type="button" hidden>Tapar el nombre</button>
+</header>
+
+<main id="main" hidden>
+  <section id="suyas" hidden>
+    <h2 id="suyasTitulo"></h2>
+    <div id="suyasLista"></div>
+  </section>
+  <section>
+    <h2>Tus ideas</h2>
+    <p class="nota">Apunta lo que te gustaría recibir. Solo lo verá la persona que te regala a ti, y tú no sabrás quién es.</p>
+    <div id="miasLista"></div>
+    <form id="form" novalidate>
+      <div class="campo"><label for="texto">¿Qué te gustaría?</label><textarea id="texto" maxlength="1000" placeholder="Por ejemplo: un jersey azul, talla M"></textarea></div>
+      <div class="campo"><label for="enlace">Enlace, si lo tienes</label><input type="text" inputmode="url" id="enlace" maxlength="1500" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://"></div>
+      <div class="campo"><input type="file" id="foto" accept="image/*"><label class="foto" for="foto" id="fotoTexto">Añadir una foto</label>
+        <div class="previa" id="previa" hidden><img id="previaImg" alt="Foto elegida"><button class="quitar" type="button" id="quitarFoto">Quitar la foto</button></div></div>
+      <button class="guardar" id="guardar">Guardar idea</button>
+      <p class="aviso" id="aviso" role="status" hidden></p>
+    </form>
+  </section>
+</main>
+<audio id="audio" src="musica.mp3" loop autoplay preload="auto"></audio>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder(), dec = new TextDecoder();
+const FECHA = '6 de enero', PRESUPUESTO = '120 €', MAX_FOTOS = 8;
+let yo = null, llaves = null, foto = '', ocupado = false;
+
+/* ---------- claves y almacén ---------- */
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha = s => crypto.subtle.digest('SHA-256', enc.encode(s));
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+function leerEnlace() {
+  const t = new URLSearchParams(location.hash.slice(1)).get('p');
+  if (!t) return null;
+  try {
+    let s = t.trim().replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    const o = JSON.parse(dec.decode(unb64(s)));
+    return o.g && o.t && o.s && o.r ? o : { roto: true };
+  } catch (e) { return { roto: true }; }
+}
+// La semilla propia (s) permite leer y escribir; la de lectura (r), solo leer.
+async function llavesLectura(r) {
+  return { id: hex(await sha('id:' + r)).slice(0, 32),
+           clave: await crypto.subtle.importKey('raw', await sha('clave:' + r), 'AES-GCM', false, ['encrypt', 'decrypt']) };
+}
+async function preparar(o) {
+  const mias = await llavesLectura(hex(await sha('leer:' + o.s)).slice(0, 32));
+  mias.escribir = hex(await sha('escribir:' + o.s));
+  return { mias, suyas: await llavesLectura(o.r) };
+}
+async function traer(k) {
+  const r = await fetch(window.ALMACEN + '?id=' + k.id, { cache: 'no-store' });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'almacen');
+  if (!j.datos) return [];
+  const u = unb64(j.datos);
+  return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, k.clave, u.subarray(12))));
+}
+async function guardar(k, lista) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.clave, enc.encode(JSON.stringify(lista))));
+  const u = new Uint8Array(12 + c.length); u.set(iv); u.set(c, 12);
+  // text/plain evita la consulta previa CORS, que Apps Script no contesta
+  const r = await fetch(window.ALMACEN, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: k.id, escribir: k.escribir, datos: b64(u) }) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'almacen');
+}
+
+/* ---------- listas ---------- */
+function nodo(tag, props, ...hijos) { const n = Object.assign(document.createElement(tag), props || {}); n.append(...hijos); return n; }
+function pintar(caja, lista, vacio, alQuitar) {
+  if (!lista.length) { caja.replaceChildren(nodo('p', { className: 'vacio', textContent: vacio })); return; }
+  caja.replaceChildren(nodo('ul', { className: 'lista' }, ...lista.map(x => {
+    const li = nodo('li');
+    if (x.texto) li.append(nodo('p', { textContent: x.texto }));
+    if (/^https?:\/\//i.test(x.enlace || '')) {
+      let sitio = x.enlace; try { sitio = new URL(x.enlace).hostname.replace(/^www\./, ''); } catch (e) {}
+      li.append(nodo('a', { href: x.enlace, target: '_blank', rel: 'noopener noreferrer', textContent: 'Ver en ' + sitio }));
+    }
+    if (/^data:image\/jpeg;base64,/.test(x.foto || '')) li.append(nodo('img', { src: x.foto, alt: x.texto ? 'Foto de: ' + x.texto : 'Foto de la idea' }));
+    if (alQuitar) li.append(nodo('div', {}, nodo('button', { type: 'button', className: 'quitar', textContent: 'Borrar esta idea', onclick: () => alQuitar(x.id) })));
+    return li;
+  })));
+}
+function fallo(caja, texto, otra) {
+  caja.replaceChildren(nodo('p', { className: 'vacio' }, texto + ' ', nodo('button', { type: 'button', className: 'quitar', textContent: 'Volver a intentarlo', onclick: otra })));
+}
+async function cargarMias() {
+  $('miasLista').replaceChildren(nodo('p', { className: 'vacio', textContent: 'Cargando tus ideas…' }));
+  try { pintar($('miasLista'), await traer(llaves.mias), 'Todavía no has apuntado nada.', borrar); }
+  catch (e) { fallo($('miasLista'), 'No se han podido cargar tus ideas. Comprueba la conexión.', cargarMias); }
+}
+async function cargarSuyas() {
+  $('suyasTitulo').textContent = 'Lo que le gustaría a ' + yo.t;
+  $('suyasLista').replaceChildren(nodo('p', { className: 'vacio', textContent: 'Buscando sus ideas…' }));
+  try { pintar($('suyasLista'), await traer(llaves.suyas), yo.t + ' todavía no ha apuntado nada. Vuelve a abrir tu enlace en unos días para comprobarlo.'); }
+  catch (e) { fallo($('suyasLista'), 'No se han podido cargar sus ideas. Comprueba la conexión.', cargarSuyas); }
+}
+function avisar(t, clase) { const a = $('aviso'); a.hidden = !t; a.textContent = t || ''; a.className = 'aviso ' + (clase || ''); }
+
+// Siempre parte de lo último guardado, por si se usa el enlace en dos aparatos
+async function cambiar(fn, hecho) {
+  if (ocupado) return false;
+  ocupado = true; $('guardar').disabled = true; $('guardar').textContent = 'Guardando…'; avisar('');
+  try {
+    const lista = fn(await traer(llaves.mias));
+    await guardar(llaves.mias, lista);
+    pintar($('miasLista'), lista, 'Todavía no has apuntado nada.', borrar);
+    avisar(hecho, 'ok'); return true;
+  } catch (e) {
+    avisar(e.message === 'fotos' ? 'Has llegado al máximo de ' + MAX_FOTOS + ' fotos. Borra una para añadir otra.' : 'No se ha podido guardar. Comprueba la conexión y vuelve a intentarlo.', 'mal'); return false;
+  } finally { ocupado = false; $('guardar').disabled = false; $('guardar').textContent = 'Guardar idea'; }
+}
+const borrar = id => cambiar(l => l.filter(x => x.id !== id), 'Idea borrada.');
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const texto = $('texto').value.trim(); let enlace = $('enlace').value.trim();
+  if (enlace && !/^https?:\/\//i.test(enlace)) enlace = 'https://' + enlace;
+  if (enlace) { try { if (!new URL(enlace).hostname.includes('.')) throw 0; } catch (x) { avisar('Ese enlace no parece completo. Cópialo entero desde la tienda.', 'mal'); return; } }
+  if (!texto && !enlace && !foto) { avisar('Escribe algo, pega un enlace o añade una foto.', 'mal'); return; }
+  const nueva = { id: hex(crypto.getRandomValues(new Uint8Array(6))), texto, enlace, foto };
+  const ok = await cambiar(l => {
+    if (foto && l.filter(x => x.foto).length >= MAX_FOTOS) throw new Error('fotos');
+    return [...l, nueva];
+  }, 'Idea guardada.');
+  if (ok) { $('texto').value = $('enlace').value = ''; ponerFoto(''); }
+};
+function ponerFoto(d) { foto = d; $('previa').hidden = !d; if (d) $('previaImg').src = d; else $('foto').value = ''; $('fotoTexto').textContent = d ? 'Cambiar la foto' : 'Añadir una foto'; }
+$('quitarFoto').onclick = () => ponerFoto('');
+$('foto').onchange = () => {
+  const f = $('foto').files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    let q = .75, d = c.toDataURL('image/jpeg', q);
+    while (d.length > 250000 && q > .3) d = c.toDataURL('image/jpeg', q -= .12);
+    URL.revokeObjectURL(url); avisar(''); ponerFoto(d);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); ponerFoto(''); avisar('No se ha podido leer esa foto. Prueba con otra o con una captura de pantalla.', 'mal'); };
+  img.src = url;
+};
+
+/* ---------- roscón ---------- */
+function dibujarRoscon() {
+  const R = 125, C = 180, p = (a, r) => [C + r * Math.sin(a), C - r * Math.cos(a)];
+  const arco = (r, l) => l ? `M${C} ${C + r}A${r} ${r} 0 0 1 ${C} ${C - r}` : `M${C} ${C - r}A${r} ${r} 0 0 1 ${C} ${C + r}`;
+  let s = 7; const az = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const partes = [[], []], frutas = ['#c4163a', '#2e8b57', '#f28c28'];
+  for (let i = 0; i < 44; i++) { const a = az() * 6.283, [x, y] = p(a, R + (az() - .5) * 62); partes[a > Math.PI ? 1 : 0].push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(3 + az() * 4).toFixed(1)}" height="${(3 + az() * 3).toFixed(1)}" rx="1" fill="#fff" transform="rotate(${(az() * 90).toFixed()} ${x.toFixed(1)} ${y.toFixed(1)})"/>`); }
+  for (let i = 0; i < 12; i++) { // una fruta por porción, sin pisar el corte
+    const a = (i + .5) / 12 * 6.283, g = a * 57.3, [x, y] = p(a, R + (i % 2 ? 7 : -5)), col = frutas[i % 3];
+    const f = i % 3 === 0 ? `<circle cx="${x}" cy="${y}" r="13" fill="${col}"/><circle cx="${x - 4}" cy="${y - 4}" r="3.5" fill="#fff" opacity=".65"/>`
+      : `<rect x="${x - 24}" y="${y - 9}" width="48" height="18" rx="9" fill="${col}" transform="rotate(${g + (i % 2 ? 24 : -20)} ${x} ${y})"/><rect x="${x - 15}" y="${y - 5}" width="22" height="4" rx="2" fill="#fff" opacity=".45" transform="rotate(${g + (i % 2 ? 24 : -20)} ${x} ${y})"/>`;
+    partes[a > Math.PI ? 1 : 0].push(f);
+  }
+  const mitad = l => `<g class="mitad ${l ? 'm1' : 'm2'}" style="transform-origin:180px 180px"><path d="${arco(R, l)}" fill="none" stroke="#a9651d" stroke-width="86"/><path d="${arco(R, l)}" fill="none" stroke="#e0a04a" stroke-width="76"/><path d="${arco(R + 14, l)}" fill="none" stroke="#efbd70" stroke-width="22"/>${partes[l ? 1 : 0].join('')}</g>`;
+  $('roscon').innerHTML = `<svg viewBox="0 0 360 360" aria-hidden="true">${mitad(true)}${mitad(false)}</svg>`;
+}
+function abrir() {
+  if (!yo || yo.roto || $('escena').classList.contains('abierto')) return;
+  $('papel').replaceChildren(nodo('p', { textContent: 'Le regalas a' }), nodo('p', { className: 'nombre', textContent: yo.t }));
+  $('escena').classList.add('abierto'); $('roscon').disabled = true; $('tapar').hidden = false; $('suyas').hidden = false;
+  nevarAzucar(); cargarSuyas();
+}
+$('roscon').onclick = abrir;
+const taparNombre = () => { $('escena').classList.remove('abierto'); $('papel').replaceChildren(); $('roscon').disabled = false; $('tapar').hidden = true; $('suyas').hidden = true; $('suyasLista').replaceChildren(); $('suyasTitulo').textContent = ''; };
+$('tapar').onclick = () => { taparNombre(); $('roscon').focus({ preventScroll: true }); };
+
+function nevarAzucar() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c = $('azucar'), x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight, r = $('escena').getBoundingClientRect();
+  const col = ['#fff', '#fff', '#c4163a', '#2e8b57', '#f28c28', '#efbd70'];
+  const ps = Array.from({ length: 90 }, () => ({ x: r.left + r.width / 2, y: r.top + r.height / 2, vx: (Math.random() - .5) * 15, vy: -Math.random() * 13 - 2, t: 4 + Math.random() * 6, c: col[Math.random() * 6 | 0], a: Math.random() * 6, v: 1 }));
+  (function paso() {
+    x.clearRect(0, 0, W, H); let vivos = 0;
+    for (const p of ps) { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += .1; p.v -= .008; if (p.v <= 0 || p.y > H) continue; vivos++; x.save(); x.globalAlpha = p.v; x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.t / 2, -p.t / 2, p.t, p.t * .7); x.restore(); }
+    if (vivos) requestAnimationFrame(paso); else x.clearRect(0, 0, W, H);
+  })();
+}
+
+/* ---------- música ---------- */
+const audio = $('audio'); audio.volume = .45;
+// Suena sola al abrir. Si el móvil lo impide, empieza con el primer toque en cualquier sitio.
+let parada = false, enPausa = false;
+const sonar = () => { if (!parada) audio.play().then(quitarEspera).catch(() => {}); };
+const gestos = ['pointerup', 'touchend', 'click', 'keydown'];
+const alTocar = e => { if (!(e.target.closest && e.target.closest('#musica'))) sonar(); };
+const quitarEspera = () => gestos.forEach(g => document.removeEventListener(g, alTocar, true));
+gestos.forEach(g => document.addEventListener(g, alTocar, true));
+audio.onplay = audio.onpause = () => { $('musica').textContent = audio.paused ? 'Poner música' : 'Parar música'; };
+$('musica').onclick = () => { if (audio.paused) { parada = false; sonar(); } else { parada = true; quitarEspera(); audio.pause(); } };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { enPausa = !audio.paused; audio.pause(); } else if (enPausa) sonar();
+});
+sonar();
+
+/* ---------- inicio ---------- */
+async function iniciar() {
+  taparNombre(); yo = leerEnlace(); const bien = yo && !yo.roto;
+  $('main').hidden = !bien; $('pista').hidden = !bien; $('roscon').disabled = !bien;
+  if (!yo) return;
+  if (yo.roto) { $('saludo').textContent = 'Este enlace está incompleto'; $('datos').textContent = 'Ábrelo otra vez desde el correo o cópialo entero. Si sigue fallando, pídele a Pablo que te lo reenvíe.'; return; }
+  $('saludo').textContent = 'Hola, ' + yo.g;
+  $('datos').textContent = 'Los regalos se dan el ' + FECHA + '. El presupuesto es de ' + PRESUPUESTO + '.';
+  llaves = await preparar(yo); cargarMias();
+}
+dibujarRoscon(); addEventListener('hashchange', iniciar); iniciar();
+</script>
+</body>
+</html>
