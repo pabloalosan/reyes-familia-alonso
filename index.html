@@ -53,8 +53,9 @@ h1{font-size:clamp(2.2rem,10vw,3.4rem)}
 .tapar{background:none;border:0;color:#fff;text-decoration:underline;text-underline-offset:.2em;min-height:44px;padding:.5rem 1rem}
 @media (prefers-reduced-motion:reduce){.mitad,.papel,.pista{transition:none}.abierto .retrato svg{animation:none}}
 
-main{max-width:40rem;margin:0 auto;padding:2rem 1.25rem calc(4rem + env(safe-area-inset-bottom))}
-section:not([hidden])+section{margin-top:3rem}
+main{max-width:42rem;margin:0 auto;padding:2rem 1rem calc(8rem + env(safe-area-inset-bottom))}
+section:not([hidden])+section{margin-top:2.5rem}
+#suyas{padding:0 .25rem}
 h2{font-size:1.75rem}
 .nota{margin-top:.4rem;max-width:34rem}
 .lista{list-style:none;margin:1.1rem 0 0;padding:0}
@@ -78,12 +79,39 @@ input[type=file]:focus-visible+.foto{outline:3px solid var(--naranja);outline-of
 .guardar:disabled{opacity:.6;cursor:default}
 .aviso{margin-top:.8rem;font-weight:700}
 .aviso.ok{color:var(--angelica)}.aviso.mal{color:var(--guinda)}
+/* portada: el toque en «Entrar» es lo que permite que suene la música en el móvil */
+.portada{position:fixed;inset:0;z-index:10;background:var(--noche);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.1rem;padding:2rem 1.5rem calc(2rem + env(safe-area-inset-bottom));overflow:auto}
+.portada .corona{width:9rem}
+.portada .titulo{font-family:Bagel,system-ui,sans-serif;font-size:clamp(2.4rem,12vw,3.8rem);line-height:1.08}
+.portada p{max-width:24rem}
+.grande{border:0;border-radius:10px;background:var(--guinda);color:#fff;font-weight:700;font-size:1.25rem;min-height:60px;padding:.8rem 1.6rem;width:min(100%,24rem)}
+.portada .grande{margin-top:.8rem}
+.accion{margin:.4rem auto 0;display:block}
+.revelado h1,.revelado .datos{display:none}
+.revelado .barra{margin-bottom:.25rem}
+.revelado .escena{margin-top:0}
+.mias{background:#f3c44f;border-radius:20px;padding:1.75rem 1.25rem 1.25rem;scroll-margin-top:1rem}
+#suyas{scroll-margin-top:1rem}
+.mias h2{font-size:2rem}
+.mias .lista li,.mias .vacio{border-color:#b98516}
+.mias .lista a{color:var(--tinta)}
+.fijo{position:fixed;left:0;right:0;bottom:0;z-index:4;background:#f3c44f;border-top:3px solid var(--tinta);padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));transition:transform .25s}
+.fijo>div{max-width:40rem;margin:auto;display:flex;align-items:center;gap:.9rem;justify-content:space-between}
+.fijo p{font-weight:700;line-height:1.25}
+.fijo button{flex:none;border:0;border-radius:10px;background:var(--tinta);color:#fff;font-weight:700;min-height:52px;padding:.5rem 1.1rem}
+.fijo.fuera{transform:translateY(110%);visibility:hidden}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
 <canvas id="azucar" aria-hidden="true"></canvas>
-<header class="noche">
+<div class="portada" id="portada" hidden>
+  <svg class="corona" viewBox="0 0 100 62" aria-hidden="true"><path d="M8 56 2 14l25 20L50 4l23 30 25-20-6 42z" fill="#f3c44f"/><path d="M8 56h84v6H8z" fill="#d99a2b"/><circle cx="50" cy="44" r="6" fill="#c4163a"/><circle cx="27" cy="46" r="4.5" fill="#2e8b57"/><circle cx="73" cy="46" r="4.5" fill="#2e8b57"/></svg>
+  <p class="titulo" id="portadaTitulo"></p>
+  <p>Descubre a quién le regalas en Reyes y apunta lo que te gustaría a ti.</p>
+  <button class="grande" id="entrar" type="button">Entrar</button>
+</div>
+<header class="noche" id="cabecera">
   <div class="barra"><strong>Reyes Familia Alonso</strong><button class="musica" id="musica" type="button">Poner música</button></div>
   <h1 id="saludo">Abre tu enlace</h1>
   <p class="datos" id="datos">Entra desde el enlace que te ha llegado por correo. Es personal: ahí verás a quién le regalas.</p>
@@ -92,6 +120,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
     <div class="pista" id="pista">Toca<br>el roscón</div>
     <div class="papel" id="papel" aria-live="polite"></div>
   </div>
+  <button class="grande accion" id="verSuyas" type="button" hidden></button>
   <button class="tapar" id="tapar" type="button" hidden>Tapar el nombre</button>
 </header>
 
@@ -100,12 +129,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
     <h2 id="suyasTitulo"></h2>
     <div id="suyasLista"></div>
   </section>
-  <section>
-    <h2>Tus ideas</h2>
-    <p class="nota">Apunta lo que te gustaría recibir. Solo lo verá la persona que te regala a ti, y tú no sabrás quién es.</p>
+  <section class="mias" id="mias">
+    <h2>¿Qué quieres que te regalen?</h2>
+    <p class="nota">Alguien de la familia te regala a ti. Apunta aquí tus ideas y solo las verá esa persona.</p>
     <div id="miasLista"></div>
     <form id="form" novalidate>
-      <div class="campo"><label for="texto">¿Qué te gustaría?</label><textarea id="texto" maxlength="1000" placeholder="Por ejemplo: un jersey azul, talla M"></textarea></div>
+      <div class="campo"><label for="texto">Tu idea</label><textarea id="texto" maxlength="1000" placeholder="Por ejemplo: un jersey azul, talla M"></textarea></div>
       <div class="campo"><label for="enlace">Enlace, si lo tienes</label><input type="text" inputmode="url" id="enlace" maxlength="1500" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="https://"></div>
       <div class="campo"><input type="file" id="foto" accept="image/*"><label class="foto" for="foto" id="fotoTexto">Añadir una foto</label>
         <div class="previa" id="previa" hidden><img id="previaImg" alt="Foto elegida"><button class="quitar" type="button" id="quitarFoto">Quitar la foto</button></div></div>
@@ -114,6 +143,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
     </form>
   </section>
 </main>
+<div class="fijo fuera" id="fijo"><div><p id="fijoTexto"></p><button type="button" id="irMias">Apuntar ideas</button></div></div>
 <audio id="audio" src="musica.mp3" loop autoplay preload="auto"></audio>
 
 <script src="config.js"></script>
@@ -173,6 +203,18 @@ async function guardar(k, lista) {
   if (!j.ok) throw new Error(j.error || 'almacen');
 }
 
+/* ---------- accesos a las ideas ---------- */
+function contarMias(n) {
+  $('fijoTexto').textContent = n ? (n === 1 ? 'Has apuntado 1 idea para ti' : 'Has apuntado ' + n + ' ideas para ti') : '¿Y a ti, qué quieres que te regalen?';
+  $('irMias').textContent = n ? 'Añadir otra' : 'Apuntar ideas';
+}
+const irA = el => el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+$('irMias').onclick = () => irA($('mias'));
+$('verSuyas').onclick = () => irA($('suyas'));
+let miasALaVista = false;
+const barraFija = () => $('fijo').classList.toggle('fuera', $('main').hidden || !$('portada').hidden || miasALaVista);
+new IntersectionObserver(e => { miasALaVista = e[e.length - 1].isIntersecting; barraFija(); }, { rootMargin: '0px 0px -35% 0px' }).observe($('mias'));
+
 /* ---------- listas ---------- */
 function nodo(tag, props, ...hijos) { const n = Object.assign(document.createElement(tag), props || {}); n.append(...hijos); return n; }
 function pintar(caja, lista, vacio, alQuitar) {
@@ -194,13 +236,15 @@ function fallo(caja, texto, otra) {
 }
 async function cargarMias() {
   $('miasLista').replaceChildren(nodo('p', { className: 'vacio', textContent: 'Cargando tus ideas…' }));
-  try { pintar($('miasLista'), await traer(llaves.mias), 'Todavía no has apuntado nada.', borrar); }
+  try { const l = await traer(llaves.mias); pintar($('miasLista'), l, 'Todavía no has apuntado nada.', borrar); contarMias(l.length); }
   catch (e) { fallo($('miasLista'), 'No se han podido cargar tus ideas. Comprueba la conexión.', cargarMias); }
 }
 async function cargarSuyas() {
   $('suyasTitulo').textContent = 'Lo que le gustaría a ' + yo.t;
+  $('verSuyas').textContent = 'Ver qué le gustaría';
   $('suyasLista').replaceChildren(nodo('p', { className: 'vacio', textContent: 'Buscando sus ideas…' }));
-  try { pintar($('suyasLista'), await traer(llaves.suyas), yo.t + ' todavía no ha apuntado nada. Vuelve a abrir tu enlace en unos días para comprobarlo.'); }
+  try { const l = await traer(llaves.suyas); $('verSuyas').textContent = l.length ? (l.length === 1 ? 'Ver su idea de regalo' : 'Ver sus ' + l.length + ' ideas de regalo') : 'Aún no ha apuntado ideas';
+    pintar($('suyasLista'), l, yo.t + ' todavía no ha apuntado nada. Vuelve a abrir tu enlace en unos días para comprobarlo.'); }
   catch (e) { fallo($('suyasLista'), 'No se han podido cargar sus ideas. Comprueba la conexión.', cargarSuyas); }
 }
 function avisar(t, clase) { const a = $('aviso'); a.hidden = !t; a.textContent = t || ''; a.className = 'aviso ' + (clase || ''); }
@@ -212,7 +256,7 @@ async function cambiar(fn, hecho) {
   try {
     const lista = fn(await traer(llaves.mias));
     await guardar(llaves.mias, lista);
-    pintar($('miasLista'), lista, 'Todavía no has apuntado nada.', borrar);
+    pintar($('miasLista'), lista, 'Todavía no has apuntado nada.', borrar); contarMias(lista.length);
     avisar(hecho, 'ok'); return true;
   } catch (e) {
     avisar(e.message === 'fotos' ? 'Has llegado al máximo de ' + MAX_FOTOS + ' fotos. Borra una para añadir otra.' : 'No se ha podido guardar. Comprueba la conexión y vuelve a intentarlo.', 'mal'); return false;
@@ -272,11 +316,11 @@ function abrir() {
   marco.innerHTML = '<svg viewBox="0 0 100 62" aria-hidden="true"><path d="M8 56 2 14l25 20L50 4l23 30 25-20-6 42z" fill="#f3c44f"/><path d="M8 56h84v6H8z" fill="#d99a2b"/><circle cx="50" cy="44" r="6" fill="#c4163a"/><circle cx="27" cy="46" r="4.5" fill="#2e8b57"/><circle cx="73" cy="46" r="4.5" fill="#2e8b57"/></svg>';
   if (retrato) marco.append(nodo('img', { src: retrato, alt: 'Foto de ' + yo.t }));
   $('papel').replaceChildren(nodo('p', { textContent: 'Le regalas a' }), marco, nodo('p', { className: 'nombre', textContent: yo.t }));
-  $('escena').classList.add('abierto'); $('roscon').disabled = true; $('tapar').hidden = false; $('suyas').hidden = false;
+  $('escena').classList.add('abierto'); $('roscon').disabled = true; $('tapar').hidden = $('suyas').hidden = $('verSuyas').hidden = false; $('cabecera').classList.add('revelado');
   nevarAzucar(); cargarSuyas();
 }
 $('roscon').onclick = abrir;
-const taparNombre = () => { $('escena').classList.remove('abierto'); $('papel').replaceChildren(); $('roscon').disabled = false; $('tapar').hidden = true; $('suyas').hidden = true; $('suyasLista').replaceChildren(); $('suyasTitulo').textContent = ''; };
+const taparNombre = () => { $('escena').classList.remove('abierto'); $('papel').replaceChildren(); $('roscon').disabled = false; $('tapar').hidden = $('suyas').hidden = $('verSuyas').hidden = true; $('cabecera').classList.remove('revelado'); $('suyasLista').replaceChildren(); $('suyasTitulo').textContent = ''; };
 $('tapar').onclick = () => { taparNombre(); $('roscon').focus({ preventScroll: true }); };
 
 function nevarAzucar() {
@@ -307,10 +351,17 @@ document.addEventListener('visibilitychange', () => {
 });
 sonar();
 
+/* ---------- portada ---------- */
+function portada(ver) {
+  $('portada').hidden = !ver; $('cabecera').inert = $('main').inert = ver; document.body.style.overflow = ver ? 'hidden' : ''; barraFija();
+}
+$('entrar').onclick = () => { parada = false; sonar(); portada(false); };
+
 /* ---------- inicio ---------- */
 async function iniciar() {
   taparNombre(); yo = leerEnlace(); const bien = yo && !yo.roto;
-  $('main').hidden = !bien; $('pista').hidden = !bien; $('roscon').disabled = !bien;
+  $('main').hidden = !bien; contarMias(0); portada(!!bien); if (bien) { $('portadaTitulo').textContent = 'Hola, ' + yo.g; scrollTo(0, 0); }
+  $('pista').hidden = !bien; $('roscon').disabled = !bien;
   if (!yo) return;
   if (yo.roto) { $('saludo').textContent = 'Este enlace está incompleto'; $('datos').textContent = 'Ábrelo otra vez desde el correo o cópialo entero. Si sigue fallando, pídele a Pablo que te lo reenvíe.'; return; }
   $('saludo').textContent = 'Hola, ' + yo.g;
