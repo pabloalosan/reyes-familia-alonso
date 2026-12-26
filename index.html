@@ -144,7 +144,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
   </section>
 </main>
 <div class="fijo fuera" id="fijo"><div><p id="fijoTexto"></p><button type="button" id="irMias">Apuntar ideas</button></div></div>
-<audio id="audio" src="musica.mp3" loop autoplay preload="auto"></audio>
+<audio id="audio" src="musica.mp3" loop preload="auto"></audio>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -353,9 +353,22 @@ const quitarEspera = () => gestos.forEach(g => document.removeEventListener(g, a
 gestos.forEach(g => document.addEventListener(g, alTocar, true));
 audio.onplay = audio.onpause = () => { $('musica').textContent = audio.paused ? 'Poner música' : 'Parar música'; };
 $('musica').onclick = () => { if (audio.paused) { parada = false; sonar(); } else { parada = true; quitarEspera(); audio.pause(); } };
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { enPausa = !audio.paused; audio.pause(); } else if (enPausa) sonar();
-});
+// Al salir se descarga la canción: si solo se pausa, el iPhone deja el reproductor en la pantalla de bloqueo
+let punto = 0;
+function soltar() {
+  if (!audio.hasAttribute('src')) return;
+  enPausa = !audio.paused; punto = audio.currentTime;
+  audio.pause(); audio.removeAttribute('src'); audio.load();
+  if (navigator.mediaSession) { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = 'none'; }
+}
+function retomar() {
+  if (audio.hasAttribute('src')) return;
+  audio.src = 'musica.mp3';
+  audio.addEventListener('loadedmetadata', () => { audio.currentTime = punto; }, { once: true });
+  if (enPausa) { gestos.forEach(g => document.addEventListener(g, alTocar, true)); sonar(); }
+}
+document.addEventListener('visibilitychange', () => document.hidden ? soltar() : retomar());
+addEventListener('pagehide', soltar); addEventListener('pageshow', () => { if (!document.hidden) retomar(); });
 sonar();
 
 /* ---------- portada ---------- */
