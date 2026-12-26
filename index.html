@@ -146,10 +146,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index
 <div class="fijo fuera" id="fijo"><div><p id="fijoTexto"></p><button type="button" id="irMias">Apuntar ideas</button></div></div>
 <audio id="audio" src="musica.mp3" loop autoplay preload="auto"></audio>
 
-<script src="config.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const enc = new TextEncoder(), dec = new TextDecoder();
+// Dirección del almacén de ideas. Va aquí dentro, y no en otro archivo, para que el
+// móvil no pueda mezclar una página nueva con una dirección antigua guardada.
+const ALMACEN = 'https://script.google.com/macros/s/AKfycbzyRIgGei3BLlsdNhdAYMD8LzUlNaZWlaabi8AFrp-fMYRLhfajXH2KtAI1UIYFkQFSlQ/exec';
 const FECHA = '6 de enero', PRESUPUESTO = '120 €', MAX_FOTOS = 8;
 let yo = null, llaves = null, retrato = '', foto = '', ocupado = false;
 
@@ -185,9 +187,15 @@ async function traerRetrato(r) {
   const u = new Uint8Array(await f.arrayBuffer());
   return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, llaves.suyas.clave, u.subarray(12))], { type: 'image/jpeg' }));
 }
+// Google falla de vez en cuando: se reintenta solo antes de avisar. Repetir es seguro.
+async function pedir(url, opciones) {
+  for (let i = 0; ; i++) {
+    try { return await (await fetch(url, opciones)).json(); }
+    catch (e) { if (i >= 2) throw e; await new Promise(ok => setTimeout(ok, 800 * (i + 1))); }
+  }
+}
 async function traer(k) {
-  const r = await fetch(window.ALMACEN + '?id=' + k.id, { cache: 'no-store' });
-  const j = await r.json();
+  const j = await pedir(ALMACEN + '?id=' + k.id, { cache: 'no-store' });
   if (!j.ok) throw new Error(j.error || 'almacen');
   if (!j.datos) return [];
   const u = unb64(j.datos);
@@ -198,8 +206,7 @@ async function guardar(k, lista) {
   const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.clave, enc.encode(JSON.stringify(lista))));
   const u = new Uint8Array(12 + c.length); u.set(iv); u.set(c, 12);
   // text/plain evita la consulta previa CORS, que Apps Script no contesta
-  const r = await fetch(window.ALMACEN, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: k.id, escribir: k.escribir, datos: b64(u) }) });
-  const j = await r.json();
+  const j = await pedir(ALMACEN, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: k.id, escribir: k.escribir, datos: b64(u) }) });
   if (!j.ok) throw new Error(j.error || 'almacen');
 }
 
@@ -259,7 +266,7 @@ async function cambiar(fn, hecho) {
     pintar($('miasLista'), lista, 'Todavía no has apuntado nada.', borrar); contarMias(lista.length);
     avisar(hecho, 'ok'); return true;
   } catch (e) {
-    avisar(e.message === 'fotos' ? 'Has llegado al máximo de ' + MAX_FOTOS + ' fotos. Borra una para añadir otra.' : 'No se ha podido guardar. Comprueba la conexión y vuelve a intentarlo.', 'mal'); return false;
+    avisar(e.message === 'fotos' ? 'Has llegado al máximo de ' + MAX_FOTOS + ' fotos. Borra una para añadir otra.' : (navigator.onLine === false ? 'No tienes conexión. Tu idea sigue aquí: guárdala cuando vuelvas a tener internet.' : 'No se ha podido guardar. Tu idea sigue aquí: espera un minuto y vuelve a pulsar Guardar.'), 'mal'); return false;
   } finally { ocupado = false; $('guardar').disabled = false; $('guardar').textContent = 'Guardar idea'; }
 }
 const borrar = id => cambiar(l => l.filter(x => x.id !== id), 'Idea borrada.');
