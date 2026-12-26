@@ -161,8 +161,18 @@ const sha = s => crypto.subtle.digest('SHA-256', enc.encode(s));
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
-function leerEnlace() {
-  const t = new URLSearchParams(location.hash.slice(1)).get('p');
+async function leerEnlace() {
+  const q = new URLSearchParams(location.hash.slice(1)), t = q.get('p'), k = (q.get('k') || '').trim();
+  if (k) { // enlace corto: los datos están cifrados en enlaces/ y la clave va solo en el enlace
+    try {
+      const f = await fetch('enlaces/' + hex(await sha('enlace:' + k)).slice(0, 32) + '.bin');
+      if (f.status === 404) return { roto: true };
+      if (!f.ok) return { sinRed: true };
+      const u = new Uint8Array(await f.arrayBuffer());
+      const c = await crypto.subtle.importKey('raw', await sha('abrir:' + k), 'AES-GCM', false, ['decrypt']);
+      return JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, c, u.subarray(12))));
+    } catch (e) { return { sinRed: true }; }
+  }
   if (!t) return null;
   try {
     let s = t.trim().replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
@@ -318,7 +328,7 @@ function dibujarRoscon() {
   $('roscon').innerHTML = `<svg viewBox="0 0 360 360" aria-hidden="true">${mitad(true)}${mitad(false)}</svg>`;
 }
 function abrir() {
-  if (!yo || yo.roto || $('escena').classList.contains('abierto')) return;
+  if (!yo || !yo.t || $('escena').classList.contains('abierto')) return;
   const marco = nodo('div', { className: 'retrato', hidden: !retrato });
   marco.innerHTML = '<svg viewBox="0 0 100 62" aria-hidden="true"><path d="M8 56 2 14l25 20L50 4l23 30 25-20-6 42z" fill="#f3c44f"/><path d="M8 56h84v6H8z" fill="#d99a2b"/><circle cx="50" cy="44" r="6" fill="#c4163a"/><circle cx="27" cy="46" r="4.5" fill="#2e8b57"/><circle cx="73" cy="46" r="4.5" fill="#2e8b57"/></svg>';
   if (retrato) marco.append(nodo('img', { src: retrato, alt: 'Foto de ' + yo.t }));
@@ -379,10 +389,11 @@ $('entrar').onclick = () => { parada = false; sonar(); portada(false); };
 
 /* ---------- inicio ---------- */
 async function iniciar() {
-  taparNombre(); yo = leerEnlace(); const bien = yo && !yo.roto;
+  taparNombre(); $('roscon').disabled = true; yo = await leerEnlace(); const bien = yo && !yo.roto && !yo.sinRed;
   $('main').hidden = !bien; contarMias(0); portada(!!bien); if (bien) { $('portadaTitulo').textContent = 'Hola, ' + yo.g; scrollTo(0, 0); }
   $('pista').hidden = !bien; $('roscon').disabled = !bien;
   if (!yo) return;
+  if (yo.sinRed) { $('saludo').textContent = 'No se ha podido abrir'; $('datos').textContent = 'Comprueba que tienes internet y recarga la página.'; return; }
   if (yo.roto) { $('saludo').textContent = 'Este enlace está incompleto'; $('datos').textContent = 'Ábrelo otra vez desde el correo o cópialo entero. Si sigue fallando, pídele a Pablo que te lo reenvíe.'; return; }
   $('saludo').textContent = 'Hola, ' + yo.g;
   $('datos').textContent = 'Los regalos se dan el ' + FECHA + '. El presupuesto es de ' + PRESUPUESTO + '.';
